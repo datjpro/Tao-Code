@@ -1,4 +1,5 @@
-import type { RawCommit, GitStats } from '../types.ts';
+import type { RawCommit, GitStats, TeamReport, TeamMemberReport } from '../types.ts';
+import { judgeStats } from '../engine/judge.ts';
 
 const COMMIT_DELIMITER = '===COMMIT_TAO_START===';
 const MSG_DELIMITER = '===MSG_TAO_END===';
@@ -84,7 +85,6 @@ export async function getGitCommits(
 
   const exitCode = await proc.exited;
   if (exitCode !== 0) {
-    // Nếu repo chưa có commit nào
     if (stderr.includes('does not have any commits') || stderr.includes('fatal: your current branch')) {
       return [];
     }
@@ -94,7 +94,11 @@ export async function getGitCommits(
   return parseGitLogOutput(stdout);
 }
 
-const LAZY_MESSAGE_REGEX = /^(fix|fixed|bugfix|hotfix|wip|update|updates|updated|temp|asdf|test|ok|done|clean|revert|\.+|\s*)$/i;
+const LAZY_MESSAGE_REGEX =
+  /^(fix|fixed|bugfix|hotfix|wip|update|updates|updated|temp|asdf|test|ok|done|clean|revert|\.+|\s*)$/i;
+
+const RAGE_MESSAGE_REGEX =
+  /(fuck|shit|damn|wtf|wth|die|hate|god please|why|pls|cuu toi|toang|cay|sao lai the nay|khoc|met moi|chet tiet|tuc|buc minh|aaaa)/i;
 
 /**
  * Phân loại domain chính từ thống kê extension file
@@ -150,7 +154,10 @@ export function calculateGitStats(
   let lateNightCommits = 0;
   let weekendCommits = 0;
   let weekdayCommits = 0;
+  let fridayAfternoonCommits = 0;
   let lazyCommits = 0;
+  let rageCommits = 0;
+  let megaPushCommits = 0;
   let totalLength = 0;
 
   let shortestMessage = '';
@@ -177,12 +184,25 @@ export function calculateGitStats(
       weekdayCommits++;
     }
 
-    // Phân tích message
+    // Thứ 6 máu chảy về tim: Thứ 6 (5), từ 16h trở đi
+    if (dayOfWeek === 5 && hour >= 16) {
+      fridayAfternoonCommits++;
+    }
+
+    // Phân tích message & cảm xúc
     const msg = commit.message.trim();
     totalLength += msg.length;
 
     if (msg.length < 10 || LAZY_MESSAGE_REGEX.test(msg)) {
       lazyCommits++;
+    }
+
+    if (RAGE_MESSAGE_REGEX.test(msg)) {
+      rageCommits++;
+    }
+
+    if (commit.files.length >= 20) {
+      megaPushCommits++;
     }
 
     if (!shortestMessage || (msg.length > 0 && msg.length < shortestMessage.length)) {
@@ -213,7 +233,9 @@ export function calculateGitStats(
   const totalCommits = commits.length;
   const lateNightRatio = totalCommits > 0 ? lateNightCommits / totalCommits : 0;
   const weekendRatio = totalCommits > 0 ? weekendCommits / totalCommits : 0;
+  const fridayAfternoonRatio = totalCommits > 0 ? fridayAfternoonCommits / totalCommits : 0;
   const lazyRatio = totalCommits > 0 ? lazyCommits / totalCommits : 0;
+  const rageRatio = totalCommits > 0 ? rageCommits / totalCommits : 0;
   const avgMessageLength = totalCommits > 0 ? Math.round(totalLength / totalCommits) : 0;
 
   // Tính longest streak
@@ -268,16 +290,149 @@ export function calculateGitStats(
     weekendCommits,
     weekendRatio,
     weekdayCommits,
+    fridayAfternoonCommits,
+    fridayAfternoonRatio,
     lazyCommits,
     lazyRatio,
+    rageCommits,
+    rageRatio,
     shortestMessage,
     longestMessage,
     avgMessageLength,
     activeDaysCount: dayMap.size,
     longestStreakDays,
     mostActiveDay,
+    megaPushCommits,
     mostModifiedFiles,
     fileExtensions: extensionMap,
     primaryDomain,
+  };
+}
+
+/**
+ * Gom nhóm commit theo từng tác giả (T-060)
+ */
+export function groupCommitsByAuthor(commits: RawCommit[]): Map<string, RawCommit[]> {
+  const map = new Map<string, RawCommit[]>();
+  for (const c of commits) {
+    const key = c.author.trim() || c.email.trim() || 'Ẩn danh';
+    const list = map.get(key) || [];
+    list.push(c);
+    map.set(key, list);
+  }
+  return map;
+}
+
+/**
+ * Phân tích và sinh báo cáo "Đại Hội Táo Quân" cho toàn bộ team (T-060, T-061)
+ */
+export function calculateTeamStats(
+  commits: RawCommit[],
+  repoName: string,
+  targetYear: number
+): TeamReport {
+  const overallStats = calculateGitStats(commits, repoName, targetYear, 'Toàn thể quần thần');
+  const authorMap = groupCommitsByAuthor(commits);
+  const totalCommits = commits.length;
+
+  const members: TeamMemberReport[] = [];
+
+  for (const [authorName, authorCommits] of authorMap.entries()) {
+    const email = authorCommits[0]?.email || '';
+    const stats = calculateGitStats(authorCommits, repoName, targetYear, authorName);
+    const individualReport = judgeStats(stats);
+
+    members.push({
+      authorName,
+      email,
+      commitsCount: authorCommits.length,
+      percentage: totalCommits > 0 ? Math.round((authorCommits.length / totalCommits) * 100) : 0,
+      stats,
+      titles: individualReport.titles,
+      royalTitle: '', // Sẽ được bầu chọn ở bước sau
+    });
+  }
+
+  // Sắp xếp giảm dần theo số lượng commit
+  members.sort((a, b) => b.commitsCount - a.commitsCount);
+
+  // Bầu chọn danh hiệu Đại Hội Táo Quân (T-061)
+  if (members.length > 0 && members[0]) {
+    members[0].royalTitle = '👑 Táo Chúa Sơn Lâm (Gánh Team Cả Năm)';
+  }
+
+  // Tìm Cú đêm nhất nhóm
+  let maxNight = 0;
+  let nightMember: TeamMemberReport | null = null;
+  for (const m of members) {
+    if (m.stats.lateNightCommits > maxNight && m.stats.lateNightCommits >= 2) {
+      maxNight = m.stats.lateNightCommits;
+      nightMember = m;
+    }
+  }
+  if (nightMember && !nightMember.royalTitle) {
+    nightMember.royalTitle = '🦉 Táo Cú Đêm Nhất Nhóm';
+  }
+
+  // Tìm Streak dài nhất nhóm
+  let maxStreak = 1;
+  let streakMember: TeamMemberReport | null = null;
+  for (const m of members) {
+    if (m.stats.longestStreakDays > maxStreak && m.stats.longestStreakDays >= 2) {
+      maxStreak = m.stats.longestStreakDays;
+      streakMember = m;
+    }
+  }
+  if (streakMember && !streakMember.royalTitle) {
+    streakMember.royalTitle = '🐝 Táo Ong Vàng Chăm Chỉ Nhất';
+  }
+
+  // Tìm Vua Cộc Lốc
+  let maxLazy = 0;
+  let lazyMember: TeamMemberReport | null = null;
+  for (const m of members) {
+    if (m.stats.lazyCommits > maxLazy && (m.stats.lazyCommits >= 2 || m.stats.lazyRatio >= 0.5)) {
+      maxLazy = m.stats.lazyCommits;
+      lazyMember = m;
+    }
+  }
+  if (lazyMember && !lazyMember.royalTitle) {
+    lazyMember.royalTitle = '🤐 Táo Tiết Kiệm Lời Nhất Nhóm';
+  }
+
+  // Gán danh hiệu mặc định cho các thành viên còn lại
+  for (const m of members) {
+    if (!m.royalTitle) {
+      m.royalTitle = `🎖️ Táo Quân Cần Vương (${m.titles[0]?.name || 'Chiến Binh'})`;
+    }
+  }
+
+  const openingPoem = [
+    `🏮 ĐẠI HỘI TÁO QUÂN TOÀN TEAM — NĂM ${targetYear} 🏮`,
+    `Repo: ${repoName} | Quân số: ${members.length} Táo`,
+    '',
+    'Thiên đình mở hội liên hoan,',
+    'Tề tựu đông đủ cả làng dev ta.',
+    `Tròn một năm ${totalCommits} lần git push qua,`,
+    'Bảng vàng phong thưởng ngút ngàn uy danh!',
+  ];
+
+  const closingPoem = [
+    'Đại hội bế mạc vinh quang,',
+    'Cả team đồng lòng sang năm rực rỡ!',
+    'Không còn bug vặt, release trơn tru,',
+    'Thưởng Tết đầy túi, ấm êm mọi nhà! 🧧🎉',
+  ];
+
+  return {
+    repoName,
+    year: targetYear,
+    totalCommits,
+    totalAuthors: members.length,
+    members,
+    overallStats,
+    openingPoem,
+    closingPoem,
+    generatedAt: new Date(),
   };
 }

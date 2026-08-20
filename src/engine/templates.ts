@@ -184,4 +184,53 @@ export const TITLE_TEMPLATES: Record<TitleId, TemplateCompiler> = {
     relevanceScore: 80,
     highlights: ['Chủ yếu thay đổi trên các file DevOps (Dockerfile, YAML, CI/CD, Scripts)'],
   }),
+
+  // Phase 7 Humor Titles
+  TAO_THU_SAU_MAU_CHAY: (stats: GitStats) => ({
+    id: 'TAO_THU_SAU_MAU_CHAY',
+    name: 'Táo Liều Mạng Deploy Thứ Sáu',
+    tagline: 'Năm giờ chiều thứ 6 vẫn bấm nút deploy lên Production',
+    rhyme: [
+      'Chiều thứ Sáu máu chảy về tim,',
+      'Người ta chuẩn bị đi tìm quán bia.',
+      `Táo ta ${stats.fridayAfternoonCommits} phát push lia,`,
+      'Deploy xong tắt máy, server đầm đìa khói bay!',
+      'Cuối tuần trực hotline say,',
+      'Khổ thân đồng đội gánh thay cả đoàn!',
+    ],
+    relevanceScore: stats.fridayAfternoonRatio * 150,
+    highlights: [`${stats.fridayAfternoonCommits} lần push code sau 16h chiều Thứ 6`],
+  }),
+
+  TAO_HUYET_AP_CAO: (stats: GitStats) => ({
+    id: 'TAO_HUYET_AP_CAO',
+    name: 'Táo Huyết Áp Cao Ngất',
+    tagline: 'Commit message ngập tràn cảm xúc than thở, ức chế và kêu cứu',
+    rhyme: [
+      'Message toàn tiếng than hờn,',
+      '"Tại sao", "cứu với", giận hờn trần gian.',
+      `Tận ${stats.rageCommits} phát thở than,`,
+      'Đọc log mà thấy muôn vàn xót xa!',
+      'Ngọc Hoàng gửi tặng chén trà:',
+      '"Bình tâm code lại, việc nhà sẽ êm!"',
+    ],
+    relevanceScore: stats.rageRatio * 200,
+    highlights: [`${stats.rageCommits} commit chứa từ khoá ức chế / than thở`],
+  }),
+
+  TAO_BOM_CUM: (stats: GitStats) => ({
+    id: 'TAO_BOM_CUM',
+    name: 'Táo Quăng Bom Cụm',
+    tagline: 'Một commit sửa cả trăm file, reviewer đọc xong hoa mắt chóng mặt',
+    rhyme: [
+      'Gom cả đống lại một lần,',
+      'Sửa mấy chục file một lần commit ghê.',
+      'Reviewer thấy phát phê,',
+      'Bấm Approve đại chẳng hề dám soi!',
+      'Thiên đình ngơ ngác nhìn coi:',
+      '"Bom to thế này nổ vỡ tan tành!"',
+    ],
+    relevanceScore: stats.megaPushCommits * 25,
+    highlights: [`${stats.megaPushCommits} commit thay đổi trên 20 files cùng lúc`],
+  }),
 };

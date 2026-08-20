@@ -53,11 +53,31 @@
 | T-051 | Export báo cáo ra ảnh SVG / HTML / Poster để chia sẻ mạng xã hội | P2 | 45p | T-042 | done | Flag `--export report.svg` tạo file ảnh/poster đọc được, nội dung khớp với bản terminal |
 | T-052 | Phân loại "Táo domain" theo loại file thay đổi nhiều nhất (Táo Frontend/Backend/DevOps...) | P2 | 30p | T-042 | done | Thống kê đúng % loại file theo extension, chọn đúng domain chiếm ưu thế |
 
+## Phase 6 — Đại Hội Táo Quân / Multi-Author Leaderboard (Team Mode)
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-060 | Phân tích số liệu và phân nhóm thống kê theo từng tác giả trong repo | P1 | 30p | T-052 | done | Tách stats độc lập cho từng author, sắp xếp theo số lượng commit |
+| T-061 | Bầu chọn và trao danh hiệu đặc thù theo vai trò trong nhóm (Táo Chúa, Cú Đêm Nhóm, Vua Fix Bug, Chăm Chỉ Nhất) | P1 | 30p | T-060 | done | Map đúng từng cá nhân xuất sắc vào danh hiệu tương ứng |
+| T-062 | Render bảng vàng vinh danh Đại Hội Táo Quân trên terminal & export | P1 | 30p | T-061 | done | Flag `--team` in ra bảng xếp hạng nhóm đẹp mắt, có màu, có phân hạng |
+
+## Phase 7 — Thước đo hài hước nâng cao (Humor Metrics)
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-070 | Thêm danh hiệu "Táo Liều Mạng Deploy Thứ Sáu" (`TAO_THU_SAU_MAU_CHAY`) | P1 | 20p | T-062 | done | Nhận diện commit chiều/tối thứ 6 và trao thơ vè tương ứng |
+| T-071 | Thêm danh hiệu "Táo Huyết Áp Cao" (`TAO_HUYET_AP_CAO`) qua rage/panic commit messages | P1 | 25p | T-070 | done | Phát hiện từ khoá ức chế/than thở trong commit message |
+| T-072 | Thêm danh hiệu "Táo Quăng Bom Cụm" (`TAO_BOM_CUM`) cho commit thay đổi hàng loạt file | P1 | 20p | T-071 | done | Nhận diện commit sửa số lượng file khổng lồ (>20 files/commit) |
+
+## Phase 8 — Remote GitHub API & Web Showcase
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-080 | Chế độ `--remote <owner/repo>` đọc commit từ GitHub REST API không cần clone | P1 | 35p | T-072 | done | Chạy được trên bất kỳ public GitHub repo nào qua URL/tên repo |
+| T-081 | Chế độ `--web` sinh web app sớ Táo Quân với pháo hoa Tết & chia sẻ ảnh poster | P1 | 35p | T-080 | done | Flag `--web` tạo file HTML tương tác động, mở trình duyệt hoặc lưu file |
+
 ## Ghi chú
 
-- Ưu tiên: P0 = phải có cho MVP; P1 = quan trọng, nên làm nếu còn giờ; P2 =
-  tốt nếu kịp, không bắt buộc trong phiên đầu
-- Nếu một task bị `blocked`, agent ghi rõ lý do vào `SESSION_LOG.md` rồi
-  chuyển sang task độc lập khác thay vì dừng cả phiên
-- Phase 5 chỉ nên bắt đầu sau khi toàn bộ Phase 0–4 đã `done` — MVP chạy được
-  và ổn định quan trọng hơn tính năng nâng cao
+- Ưu tiên: P0 = phải có cho MVP; P1 = quan trọng; P2 = mở rộng
+- Mỗi task hoàn thành phải đi kèm test case, commit git riêng biệt và cập nhật `SESSION_LOG.md`.
+

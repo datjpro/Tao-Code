@@ -39,7 +39,31 @@ export function judgeStats(stats: GitStats): TaoReport {
     });
   }
 
-  // 4. Cần cù: streak >= 4 ngày
+  // 4. Deploy chiều thứ 6 (T-070)
+  if (stats.fridayAfternoonCommits >= 3 || stats.fridayAfternoonRatio >= 0.08) {
+    candidateScores.push({
+      id: 'TAO_THU_SAU_MAU_CHAY',
+      score: stats.fridayAfternoonRatio * 160 + stats.fridayAfternoonCommits * 4,
+    });
+  }
+
+  // 5. Huyết áp cao / Than thở (T-071)
+  if (stats.rageCommits >= 2 || stats.rageRatio >= 0.04) {
+    candidateScores.push({
+      id: 'TAO_HUYET_AP_CAO',
+      score: stats.rageRatio * 200 + stats.rageCommits * 6,
+    });
+  }
+
+  // 6. Quăng bom cụm (T-072)
+  if (stats.megaPushCommits >= 2) {
+    candidateScores.push({
+      id: 'TAO_BOM_CUM',
+      score: stats.megaPushCommits * 30,
+    });
+  }
+
+  // 7. Cần cù: streak >= 4 ngày
   if (stats.longestStreakDays >= 4) {
     candidateScores.push({
       id: 'TAO_CAN_CU',
@@ -47,7 +71,7 @@ export function judgeStats(stats: GitStats): TaoReport {
     });
   }
 
-  // 5. Bộc phát: 1 ngày chiếm > 30% tổng commit của năm
+  // 8. Bộc phát: 1 ngày chiếm > 30% tổng commit của năm
   if (stats.totalCommits >= 10 && stats.mostActiveDay.count / stats.totalCommits >= 0.3) {
     candidateScores.push({
       id: 'TAO_BOC_PHAT',
@@ -55,7 +79,7 @@ export function judgeStats(stats: GitStats): TaoReport {
     });
   }
 
-  // 6. Domain Táo theo file extension
+  // 9. Domain Táo theo file extension
   if (stats.primaryDomain === 'frontend') {
     candidateScores.push({ id: 'TAO_FRONTEND', score: 65 });
   } else if (stats.primaryDomain === 'backend') {

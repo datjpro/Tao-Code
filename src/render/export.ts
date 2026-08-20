@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import type { TaoReport } from '../types.ts';
-import { renderTerminal } from './terminal.ts';
+import type { TaoReport, TeamReport } from '../types.ts';
+import { renderTerminal, renderTeamLeaderboard } from './terminal.ts';
 
 /**
  * Sinh mã SVG poster nghệ thuật phong cách Táo Quân hoàng kim & đỏ Tết
@@ -94,44 +94,159 @@ export function generateSvgPoster(report: TaoReport): string {
 }
 
 /**
- * Xuất báo cáo ra định dạng theo đuôi file (.svg, .html, .txt)
+ * Sinh trang Web Showcase động phong cách Tết có pháo hoa (T-081)
  */
-export function exportReportToFile(report: TaoReport, targetPath: string): void {
-  const resolved = path.resolve(targetPath);
-  const ext = path.extname(resolved).toLowerCase();
-
-  if (ext === '.svg') {
-    const svgContent = generateSvgPoster(report);
-    fs.writeFileSync(resolved, svgContent, 'utf-8');
-  } else if (ext === '.html') {
-    const svgContent = generateSvgPoster(report);
-    const html = `<!DOCTYPE html>
+export function generateInteractiveWebPage(report: TaoReport): string {
+  const svgContent = generateSvgPoster(report);
+  return `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo Cáo Táo Quân - ${report.repoName}</title>
+  <title>🏮 Báo Cáo Táo Quân - ${report.repoName} (${report.year})</title>
   <style>
     body {
-      background: #0f0f17;
-      color: #fff;
+      background: radial-gradient(circle at center, #1e1e2e 0%, #11111b 100%);
+      color: #f9e2af;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 30px 15px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      margin: 0;
-      padding: 20px;
+      box-sizing: border-box;
+    }
+    .poster-box {
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(249, 226, 175, 0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 720px;
+      width: 100%;
+    }
+    .actions {
+      margin-top: 25px;
+      display: flex;
+      gap: 15px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #f9e2af, #fab387);
+      color: #11111b;
+      font-weight: bold;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 4px 15px rgba(249, 226, 175, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(249, 226, 175, 0.5);
+    }
+    canvas#fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
     }
   </style>
 </head>
 <body>
-  ${svgContent}
+  <canvas id="fireworks"></canvas>
+  <div class="poster-box">
+    ${svgContent}
+  </div>
+  <div class="actions">
+    <button class="btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+    <button class="btn" onclick="celebrate()">🎆 Bắn Pháo Hoa Mừng Năm Mới</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    function createFirework(x, y) {
+      const colors = ['#f38ba8', '#fab387', '#f9e2af', '#a6e3a1', '#89dceb', '#cba6f7'];
+      for (let i = 0; i < 40; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.02;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.alpha <= 0) particles.splice(idx, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function celebrate() {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFirework(
+            Math.random() * window.innerWidth,
+            Math.random() * (window.innerHeight * 0.6)
+          );
+        }, i * 300);
+      }
+    }
+    window.onload = celebrate;
+  </script>
 </body>
 </html>`;
+}
+
+/**
+ * Xuất báo cáo ra định dạng theo đuôi file (.svg, .html, .txt)
+ */
+export function exportReportToFile(
+  report: TaoReport | TeamReport,
+  targetPath: string
+): void {
+  const resolved = path.resolve(targetPath);
+  const ext = path.extname(resolved).toLowerCase();
+
+  // Kiểm tra nếu là TeamReport hay TaoReport
+  const isTeam = 'members' in report;
+
+  if (ext === '.svg') {
+    const singleReport = isTeam ? (report as TeamReport).members[0]?.stats ? (report as any) : (report as any) : report;
+    const svgContent = generateSvgPoster(singleReport);
+    fs.writeFileSync(resolved, svgContent, 'utf-8');
+  } else if (ext === '.html') {
+    const singleReport = isTeam ? (report as any) : (report as TaoReport);
+    const html = generateInteractiveWebPage(singleReport);
     fs.writeFileSync(resolved, html, 'utf-8');
   } else {
-    // Default: Plain text
-    const textOutput = renderTerminal(report, true);
+    // Plain text
+    const textOutput = isTeam
+      ? renderTeamLeaderboard(report as TeamReport, true)
+      : renderTerminal(report as TaoReport, true);
     fs.writeFileSync(resolved, textOutput, 'utf-8');
   }
 }

@@ -1,5 +1,5 @@
 import pc from 'picocolors';
-import type { TaoReport, TaoTitle } from '../types.ts';
+import type { TaoReport, TeamReport, TaoTitle } from '../types.ts';
 
 const TAO_BANNER = `
  ╔══════════════════════════════════════════════════════════╗
@@ -7,6 +7,34 @@ const TAO_BANNER = `
  ║              CHUYỆN NGHỀ CODE THIÊN ĐÌNH                 ║
  ╚══════════════════════════════════════════════════════════╝
 `;
+
+const TEAM_BANNER = `
+ ╔══════════════════════════════════════════════════════════╗
+ ║  🏮 🏮 🏮    ĐẠI HỘI TÁO QUÂN TOÀN TEAM    🏮 🏮 🏮   ║
+ ║           BẢNG VÀNG SẮC PHONG THIÊN ĐÌNH                 ║
+ ╚══════════════════════════════════════════════════════════╝
+`;
+
+function getPicocolors(noColor: boolean) {
+  return noColor
+    ? {
+        red: (s: any) => String(s),
+        green: (s: any) => String(s),
+        yellow: (s: any) => String(s),
+        blue: (s: any) => String(s),
+        magenta: (s: any) => String(s),
+        cyan: (s: any) => String(s),
+        bold: (s: any) => String(s),
+        dim: (s: any) => String(s),
+        italic: (s: any) => String(s),
+        bgRed: (s: any) => String(s),
+        bgYellow: (s: any) => String(s),
+        bgBlue: (s: any) => String(s),
+        bgCyan: (s: any) => String(s),
+        white: (s: any) => String(s),
+      }
+    : pc;
+}
 
 /**
  * Tạo biểu đồ mini phân bố commit theo 24h
@@ -38,28 +66,10 @@ function renderHourlyHistogram(hourly: number[], c: any): string {
 }
 
 /**
- * Render báo cáo Táo Quân ra chuỗi terminal có màu hoặc plain text
+ * Render báo cáo Táo Quân cá nhân
  */
 export function renderTerminal(report: TaoReport, noColor: boolean = false): string {
-  const c = noColor
-    ? {
-        red: (s: any) => String(s),
-        green: (s: any) => String(s),
-        yellow: (s: any) => String(s),
-        blue: (s: any) => String(s),
-        magenta: (s: any) => String(s),
-        cyan: (s: any) => String(s),
-        bold: (s: any) => String(s),
-        dim: (s: any) => String(s),
-        italic: (s: any) => String(s),
-        bgRed: (s: any) => String(s),
-        bgYellow: (s: any) => String(s),
-        bgBlue: (s: any) => String(s),
-        bgCyan: (s: any) => String(s),
-        white: (s: any) => String(s),
-      }
-    : pc;
-
+  const c = getPicocolors(noColor);
   const lines: string[] = [];
   const divider = '─'.repeat(58);
 
@@ -96,11 +106,23 @@ export function renderTerminal(report: TaoReport, noColor: boolean = false): str
       s.weekendCommits > 0 ? c.yellow(s.weekendCommits) : c.green(0)
     )} commit (${Math.round(s.weekendRatio * 100)}%)`
   );
+  if (s.fridayAfternoonCommits > 0) {
+    lines.push(
+      `  • Deploy chiều thứ 6:     ${c.bold(c.red(s.fridayAfternoonCommits))} commit (${Math.round(
+        s.fridayAfternoonRatio * 100
+      )}%)`
+    );
+  }
   lines.push(
     `  • Commit siêu ngắn (<10c): ${c.bold(
       s.lazyCommits > 0 ? c.magenta(s.lazyCommits) : c.green(0)
     )} commit (${Math.round(s.lazyRatio * 100)}%)`
   );
+  if (s.rageCommits > 0) {
+    lines.push(
+      `  • Commit than thở/ức chế: ${c.bold(c.red(s.rageCommits))} commit`
+    );
+  }
   lines.push(`  • Chuỗi streak dài nhất:  ${c.bold(c.cyan(`${s.longestStreakDays} ngày liên tục`))}`);
   lines.push(`  • Số ngày có commit:      ${c.bold(c.blue(`${s.activeDaysCount} ngày`))}`);
   if (s.mostActiveDay.date) {
@@ -154,6 +176,78 @@ export function renderTerminal(report: TaoReport, noColor: boolean = false): str
   // 5. Lời chúc bế mạc
   lines.push(c.yellow(`╔${divider}`));
   for (const p of report.closingPoem) {
+    lines.push(`${c.yellow('║')} ${c.italic(c.green(p))}`);
+  }
+  lines.push(c.yellow(`╚${divider}`));
+  lines.push('');
+
+  return lines.join('\n');
+}
+
+/**
+ * Render bảng vàng vinh danh Đại Hội Táo Quân toàn team (T-062)
+ */
+export function renderTeamLeaderboard(teamReport: TeamReport, noColor: boolean = false): string {
+  const c = getPicocolors(noColor);
+  const lines: string[] = [];
+  const divider = '─'.repeat(58);
+
+  lines.push(c.yellow(TEAM_BANNER));
+
+  // Sớ khai mạc
+  lines.push(c.cyan(`┌${divider}`));
+  for (const p of teamReport.openingPoem) {
+    if (p.startsWith('🏮')) {
+      lines.push(`${c.cyan('│')} ${c.bold(c.yellow(p))}`);
+    } else if (p.startsWith('Repo:')) {
+      lines.push(`${c.cyan('│')} ${c.dim(p)}`);
+    } else if (p.length === 0) {
+      lines.push(c.cyan('│'));
+    } else {
+      lines.push(`${c.cyan('│')} ${c.italic(c.magenta(p))}`);
+    }
+  }
+  lines.push(c.cyan(`└${divider}`));
+  lines.push('');
+
+  // Bảng xếp hạng thành viên
+  lines.push(c.bold(c.yellow('🏆 BẢNG VÀNG SẮC PHONG TÁO QUÂN TOÀN TEAM:')));
+  lines.push('');
+
+  const rankMedals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+
+  teamReport.members.forEach((m, idx) => {
+    const rankPrefix = idx < 3 ? rankMedals[idx] : `🎖️ #${idx + 1}`;
+    lines.push(
+      `  ${c.bold(c.cyan(rankPrefix))} ${c.bold(c.white(m.authorName))} (${c.yellow(
+        `${m.commitsCount} commits`
+      )} — ${c.green(`${m.percentage}%`)})`
+    );
+    lines.push(`     ${c.bold(c.bgYellow(c.red(` ${m.royalTitle} `)))}`);
+    
+    // Quick highlights
+    const highlights: string[] = [];
+    if (m.stats.lateNightCommits > 0) {
+      highlights.push(`🦉 ${m.stats.lateNightCommits} cày đêm`);
+    }
+    if (m.stats.weekendCommits > 0) {
+      highlights.push(`⚔️ ${m.stats.weekendCommits} cuối tuần`);
+    }
+    if (m.stats.longestStreakDays > 1) {
+      highlights.push(`🐝 Streak ${m.stats.longestStreakDays} ngày`);
+    }
+    if (m.stats.lazyCommits > 0) {
+      highlights.push(`🤐 ${m.stats.lazyCommits} cộc lốc`);
+    }
+    if (highlights.length > 0) {
+      lines.push(`     ${c.dim(highlights.join(' | '))}`);
+    }
+    lines.push('');
+  });
+
+  // Bế mạc
+  lines.push(c.yellow(`╔${divider}`));
+  for (const p of teamReport.closingPoem) {
     lines.push(`${c.yellow('║')} ${c.italic(c.green(p))}`);
   }
   lines.push(c.yellow(`╚${divider}`));
