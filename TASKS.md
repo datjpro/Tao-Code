@@ -1,0 +1,63 @@
+# TASKS.md — tao-code
+
+> Quy tắc: mỗi task nên làm xong trong 15–45 phút. Trạng thái: `todo` |
+> `in_progress` | `blocked` | `done`. Agent luôn chọn task `todo` có ưu tiên
+> cao nhất, không phụ thuộc task chưa `done`. Xem `AUTONOMOUS-BUILD-SESSION.md`
+> cho quy tắc vòng lặp đầy đủ, và `AGENTS.md` cho quy ước code của dự án này.
+
+## Phase 0 — Khởi tạo
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-001 | Khởi tạo Bun + TypeScript project (`bun init`), cấu hình `tsconfig.json` strict | P0 | 15p | — | done | `bun run src/cli.ts` chạy không lỗi, in ra dòng chào tạm thời |
+| T-002 | Tạo cấu trúc thư mục đúng theo `AGENTS.md` (`src/git`, `src/engine`, `src/render`, `test`), mỗi file có export placeholder | P0 | 15p | T-001 | done | Tất cả thư mục/file tồn tại, `bun run src/cli.ts` vẫn chạy được |
+| T-003 | Setup `bun test` với 1 test mẫu | P0 | 10p | T-002 | done | `bun test` chạy pass 1 test |
+
+## Phase 1 — Git log parser
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-010 | Viết hàm chạy `git log` lấy danh sách commit (hash, date, message, author) trong khoảng thời gian truyền vào | P0 | 30p | T-003 | todo | Parser trả về đúng số lượng/nội dung commit khi test trên repo mẫu tự tạo bằng script trong test setup |
+| T-011 | Tính thống kê cơ bản: tổng số commit, phân bố theo giờ trong ngày, commit cuối tuần vs ngày thường | P0 | 25p | T-010 | todo | Unit test với data giả cho ra số đúng |
+| T-012 | Phát hiện các "chỉ số danh hiệu": tỉ lệ commit đêm khuya (0h–5h), tỉ lệ message lười (<10 ký tự), message dài nhất, chuỗi ngày commit liên tục dài nhất, file bị sửa nhiều nhất | P1 | 35p | T-011 | todo | Hàm trả về object thống kê đầy đủ, có test riêng cho từng chỉ số |
+
+## Phase 2 — Judge + Template engine
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-020 | Viết tối thiểu 5 template "danh hiệu" (mỗi cái 4–8 câu vè, có placeholder cho số liệu), tuân theo giọng văn trong `AGENTS.md` | P0 | 40p | T-012 | todo | `templates.ts` export danh sách, mỗi template compile được với dữ liệu mẫu, không lỗi placeholder |
+| T-021 | Viết `judge.ts`: nhận thống kê từ Phase 1, chọn 1–3 danh hiệu phù hợp nhất, ghép vào template tương ứng | P0 | 30p | T-020 | todo | Với input thống kê mẫu cụ thể, output đúng danh hiệu mong đợi (có test case rõ ràng) |
+| T-022 | Xử lý trường hợp thiếu dữ liệu (repo mới, dưới 5 commit trong năm được lọc) | P1 | 15p | T-021 | todo | Không crash, trả về thông báo phù hợp thay vì báo cáo rỗng hoặc lỗi |
+
+## Phase 3 — Terminal render
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-030 | Render báo cáo ra terminal: tiêu đề ASCII art nhỏ + màu ANSI cho từng phần | P0 | 30p | T-022 | todo | Chạy `bun run src/cli.ts .` trên repo thật ra output có màu, đọc được, không lỗi encoding tiếng Việt (dấu, ký tự đặc biệt) |
+| T-031 | Thêm flag `--year <n>` để lọc theo năm cụ thể | P1 | 15p | T-030 | todo | `--year 2025` chỉ tính commit trong năm 2025, mặc định không truyền = năm hiện tại |
+| T-032 | Thêm flag `--no-color` cho terminal không hỗ trợ ANSI | P2 | 10p | T-030 | todo | Output plain text đầy đủ nội dung khi bật flag, không còn escape code |
+
+## Phase 4 — Đóng gói & polish
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-040 | Viết `README.md` (mô tả, cài đặt, ví dụ output thật, hướng dẫn dùng) | P1 | 25p | T-032 | todo | README có ví dụ output copy từ lần chạy thật, không phải văn mẫu |
+| T-041 | Cấu hình `package.json` để publish npm (`bin` trỏ đúng CLI, `files` whitelist đúng) | P1 | 20p | T-040 | todo | `npm pack` tạo tarball hợp lệ; `npm link` rồi chạy lệnh `tao-code` hoạt động đúng |
+| T-042 | Xử lý lỗi đầu vào: không phải git repo, git chưa cài, repo rỗng | P1 | 20p | T-030 | todo | Mỗi trường hợp có thông báo lỗi rõ ràng bằng tiếng Việt, exit code khác 0 |
+
+## Phase 5 — Nâng cao (stretch, optional — chỉ làm nếu còn thời gian/quota)
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-050 | Tích hợp Ollama local để viết câu văn tự nhiên hơn (theo mô hình đã dùng ở `ai-terminal`) | P2 | 45p | T-042 | todo | Flag `--ai` bật tính năng; nếu Ollama không chạy thì tự fallback về template thuần, không crash |
+| T-051 | Export báo cáo ra ảnh PNG dạng "poster" để chia sẻ mạng xã hội | P2 | 45p | T-042 | todo | Flag `--export report.png` tạo file ảnh đọc được, nội dung khớp với bản terminal |
+| T-052 | Phân loại "Táo domain" theo loại file thay đổi nhiều nhất (Táo Frontend/Backend/DevOps...) | P2 | 30p | T-042 | todo | Thống kê đúng % loại file theo extension, chọn đúng domain chiếm ưu thế |
+
+## Ghi chú
+
+- Ưu tiên: P0 = phải có cho MVP; P1 = quan trọng, nên làm nếu còn giờ; P2 =
+  tốt nếu kịp, không bắt buộc trong phiên đầu
+- Nếu một task bị `blocked`, agent ghi rõ lý do vào `SESSION_LOG.md` rồi
+  chuyển sang task độc lập khác thay vì dừng cả phiên
+- Phase 5 chỉ nên bắt đầu sau khi toàn bộ Phase 0–4 đã `done` — MVP chạy được
+  và ổn định quan trọng hơn tính năng nâng cao

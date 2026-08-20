@@ -1,0 +1,30 @@
+{
+  "name": "tao-code",
+  "version": "0.1.0",
+  "description": "Báo cáo Táo Quân cuối năm từ Git History",
+  "type": "module",
+  "bin": {
+    "tao-code": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test",
+    "build": "bun build src/cli.ts --target=node --outfile=dist/cli.js"
+  },
+  "keywords": [
+    "git",
+    "cli",
+    "tao-quan",
+    "wrapped",
+    "fun"
+  ],
+  "author": "Tao Code Team",
+  "license": "MIT",
+  "dependencies": {
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.3"
+  }
+}
