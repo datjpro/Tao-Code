@@ -13,20 +13,13 @@
 
 ---
 
-## Log
-
-<!-- Agent thêm entry mới bên dưới dòng này, theo format:
-
-### [YYYY-MM-DD HH:MM] TASK-ID — Tên task
-- Trạng thái: done | blocked
-- Kết quả: ...
-- File thay đổi: ...
-- Commit: <hash> "<message>"
-- Thời gian trôi qua từ lúc bắt đầu phiên: XhYYm
-- Cần xác nhận (nếu blocked): ...
-- Ghi chú: ...
-
--->
+### [2026-08-20 17:18] T-001, T-002, T-003 — Setup project Bun + TypeScript, cấu trúc thư mục và test mẫu
+- Trạng thái: done
+- Kết quả: Dự án khởi tạo với Bun + TypeScript (strict mode), cấu trúc 3 tầng (git parser, engine judge/templates, terminal render) và test đầu tiên pass.
+- File thay đổi: package.json, tsconfig.json, src/*, test/init.test.ts, TASKS.md
+- Commit: 783fee2 "feat(init): complete Phase 0 setup (T-001, T-002, T-003)"
+- Thời gian trôi qua từ lúc bắt đầu phiên: 0h05m
+- Ghi chú: Đã kiểm tra `bun test` và `bun run src/cli.ts .` chạy mượt mà.
 
 ---
 

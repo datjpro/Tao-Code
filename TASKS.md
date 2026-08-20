@@ -17,9 +17,9 @@
 
 | ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
 |----|------|---------|-----------|-----------|------------|---------------------|
-| T-010 | Viết hàm chạy `git log` lấy danh sách commit (hash, date, message, author) trong khoảng thời gian truyền vào | P0 | 30p | T-003 | todo | Parser trả về đúng số lượng/nội dung commit khi test trên repo mẫu tự tạo bằng script trong test setup |
-| T-011 | Tính thống kê cơ bản: tổng số commit, phân bố theo giờ trong ngày, commit cuối tuần vs ngày thường | P0 | 25p | T-010 | todo | Unit test với data giả cho ra số đúng |
-| T-012 | Phát hiện các "chỉ số danh hiệu": tỉ lệ commit đêm khuya (0h–5h), tỉ lệ message lười (<10 ký tự), message dài nhất, chuỗi ngày commit liên tục dài nhất, file bị sửa nhiều nhất | P1 | 35p | T-011 | todo | Hàm trả về object thống kê đầy đủ, có test riêng cho từng chỉ số |
+| T-010 | Viết hàm chạy `git log` lấy danh sách commit (hash, date, message, author) trong khoảng thời gian truyền vào | P0 | 30p | T-003 | done | Parser trả về đúng số lượng/nội dung commit khi test trên repo mẫu tự tạo bằng script trong test setup |
+| T-011 | Tính thống kê cơ bản: tổng số commit, phân bố theo giờ trong ngày, commit cuối tuần vs ngày thường | P0 | 25p | T-010 | done | Unit test với data giả cho ra số đúng |
+| T-012 | Phát hiện các "chỉ số danh hiệu": tỉ lệ commit đêm khuya (0h–5h), tỉ lệ message lười (<10 ký tự), message dài nhất, chuỗi ngày commit liên tục dài nhất, file bị sửa nhiều nhất | P1 | 35p | T-011 | done | Hàm trả về object thống kê đầy đủ, có test riêng cho từng chỉ số |
 
 ## Phase 2 — Judge + Template engine
 
