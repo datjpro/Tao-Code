@@ -5,7 +5,9 @@ import fs from 'fs';
 import pc from 'picocolors';
 import { getGitCommits, calculateGitStats } from './git/parser.ts';
 import { judgeStats } from './engine/judge.ts';
+import { generateAiPoem } from './engine/ai.ts';
 import { renderTerminal } from './render/terminal.ts';
+import { exportReportToFile } from './render/export.ts';
 import type { CliOptions } from './types.ts';
 
 function printHelp() {
@@ -24,8 +26,8 @@ ${pc.bold('TUỲ CHỌN:')}
   -y, --year <năm>       Chỉ định năm phân tích (mặc định: năm hiện tại)
   -a, --author <tên>     Lọc commit theo tên hoặc email tác giả
       --no-color         Tắt toàn bộ màu ANSI terminal
-      --ai               Bật AI châm biếm bằng Ollama (Stretch feature)
-  -e, --export <file>    Xuất báo cáo ra file văn bản hoặc poster
+      --ai               Bật AI sáng tác thơ Táo Quân tự động bằng Ollama
+  -e, --export <file>    Xuất báo cáo ra file (.svg, .html, .txt)
   -h, --help             Hiển thị thông tin hướng dẫn sử dụng
   -v, --version          Hiển thị phiên bản hiện tại
 
@@ -33,6 +35,7 @@ ${pc.bold('VÍ DỤ:')}
   tao-code .
   tao-code /duong/dan/du-an --year 2025
   tao-code . --author "Nguyen Van A" --no-color
+  tao-code . --export so-tao-quan.svg
   npx tao-code . -y 2026
 `);
 }
@@ -133,16 +136,22 @@ export async function runCli(): Promise<number> {
 
     const stats = calculateGitStats(commits, repoName, options.year, options.author);
     const report = judgeStats(stats);
-    const output = renderTerminal(report, options.noColor);
 
+    // T-050: Nếu có cờ --ai, gọi Ollama để sáng tác thêm thơ AI
+    if (options.ai) {
+      const aiPoem = await generateAiPoem(stats);
+      if (aiPoem && aiPoem.length > 0) {
+        report.closingPoem = aiPoem;
+      }
+    }
+
+    const output = renderTerminal(report, options.noColor);
     console.log(output);
 
-    // Xuất file nếu có cờ --export
+    // T-051: Xuất file nếu có cờ --export
     if (options.exportPath) {
-      const exportFile = path.resolve(options.exportPath);
-      const cleanOutput = renderTerminal(report, true);
-      fs.writeFileSync(exportFile, cleanOutput, 'utf-8');
-      console.log(pc.green(`✅ Đã xuất sớ Táo Quân thành công ra: ${exportFile}`));
+      exportReportToFile(report, options.exportPath);
+      console.log(pc.bold(pc.green(`✅ Đã xuất sớ Táo Quân thành công ra: ${options.exportPath}`)));
     }
 
     return 0;

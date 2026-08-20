@@ -37,6 +37,14 @@
 - Thời gian trôi qua từ lúc bắt đầu phiên: 0h15m
 - Ghi chú: 12 unit tests pass.
 
+### [2026-08-20 17:21] T-030, T-031, T-032, T-040, T-041, T-042 — Hoàn thành Terminal render, CLI flags & Package polish
+- Trạng thái: done
+- Kết quả: Render giao diện terminal nghệ thuật với biểu đồ 24h mini, top file bị sửa nhiều nhất, hỗ trợ `--no-color`, `--year`, `--author`, `--export`, validate các trường hợp lỗi (git chưa cài, repo không hợp lệ, đường dẫn không tồn tại) trả về tiếng Việt và exit code 1; cấu hình `package.json` và build dist hoàn chỉnh, viết `README.md` và `LICENSE`.
+- File thay đổi: src/render/terminal.ts, src/cli.ts, package.json, README.md, LICENSE, test/render.test.ts, test/cli_error.test.ts, TASKS.md
+- Commit: f8e878d "feat(cli): complete Phase 3 & 4 terminal rendering, CLI options, package config and README (T-030 -> T-042)"
+- Thời gian trôi qua từ lúc bắt đầu phiên: 0h20m
+- Ghi chú: 18/18 tests pass.
+
 ---
 
 ## Tổng kết phiên (agent điền khi dừng)

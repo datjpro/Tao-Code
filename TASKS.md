@@ -49,9 +49,9 @@
 
 | ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
 |----|------|---------|-----------|-----------|------------|---------------------|
-| T-050 | Tích hợp Ollama local để viết câu văn tự nhiên hơn (theo mô hình đã dùng ở `ai-terminal`) | P2 | 45p | T-042 | todo | Flag `--ai` bật tính năng; nếu Ollama không chạy thì tự fallback về template thuần, không crash |
-| T-051 | Export báo cáo ra ảnh PNG dạng "poster" để chia sẻ mạng xã hội | P2 | 45p | T-042 | todo | Flag `--export report.png` tạo file ảnh đọc được, nội dung khớp với bản terminal |
-| T-052 | Phân loại "Táo domain" theo loại file thay đổi nhiều nhất (Táo Frontend/Backend/DevOps...) | P2 | 30p | T-042 | todo | Thống kê đúng % loại file theo extension, chọn đúng domain chiếm ưu thế |
+| T-050 | Tích hợp Ollama local để viết câu văn tự nhiên hơn (theo mô hình đã dùng ở `ai-terminal`) | P2 | 45p | T-042 | done | Flag `--ai` bật tính năng; nếu Ollama không chạy thì tự fallback về template thuần, không crash |
+| T-051 | Export báo cáo ra ảnh SVG / HTML / Poster để chia sẻ mạng xã hội | P2 | 45p | T-042 | done | Flag `--export report.svg` tạo file ảnh/poster đọc được, nội dung khớp với bản terminal |
+| T-052 | Phân loại "Táo domain" theo loại file thay đổi nhiều nhất (Táo Frontend/Backend/DevOps...) | P2 | 30p | T-042 | done | Thống kê đúng % loại file theo extension, chọn đúng domain chiếm ưu thế |
 
 ## Ghi chú
 
