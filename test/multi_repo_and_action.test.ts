@@ -181,8 +181,8 @@ describe('Multi-Repo Scanner & GitHub Action Integration', () => {
     expect(actionContent).toContain('export-file:');
   });
 
-  it('T-ACTION-02: should validate .github/workflows/tao-code-report.yml workflow template', () => {
-    const workflowPath = path.resolve('.github/workflows/tao-code-report.yml');
+  it('T-ACTION-02: should validate examples/workflows/tao-code-report.yml workflow template', () => {
+    const workflowPath = path.resolve('examples/workflows/tao-code-report.yml');
     expect(fs.existsSync(workflowPath)).toBe(true);
 
     const workflowContent = fs.readFileSync(workflowPath, 'utf-8');
