@@ -25,9 +25,9 @@
 
 | ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
 |----|------|---------|-----------|-----------|------------|---------------------|
-| T-020 | Viết tối thiểu 5 template "danh hiệu" (mỗi cái 4–8 câu vè, có placeholder cho số liệu), tuân theo giọng văn trong `AGENTS.md` | P0 | 40p | T-012 | todo | `templates.ts` export danh sách, mỗi template compile được với dữ liệu mẫu, không lỗi placeholder |
-| T-021 | Viết `judge.ts`: nhận thống kê từ Phase 1, chọn 1–3 danh hiệu phù hợp nhất, ghép vào template tương ứng | P0 | 30p | T-020 | todo | Với input thống kê mẫu cụ thể, output đúng danh hiệu mong đợi (có test case rõ ràng) |
-| T-022 | Xử lý trường hợp thiếu dữ liệu (repo mới, dưới 5 commit trong năm được lọc) | P1 | 15p | T-021 | todo | Không crash, trả về thông báo phù hợp thay vì báo cáo rỗng hoặc lỗi |
+| T-020 | Viết tối thiểu 5 template "danh hiệu" (mỗi cái 4–8 câu vè, có placeholder cho số liệu), tuân theo giọng văn trong `AGENTS.md` | P0 | 40p | T-012 | done | `templates.ts` export danh sách, mỗi template compile được với dữ liệu mẫu, không lỗi placeholder |
+| T-021 | Viết `judge.ts`: nhận thống kê từ Phase 1, chọn 1–3 danh hiệu phù hợp nhất, ghép vào template tương ứng | P0 | 30p | T-020 | done | Với input thống kê mẫu cụ thể, output đúng danh hiệu mong đợi (có test case rõ ràng) |
+| T-022 | Xử lý trường hợp thiếu dữ liệu (repo mới, dưới 5 commit trong năm được lọc) | P1 | 15p | T-021 | done | Không crash, trả về thông báo phù hợp thay vì báo cáo rỗng hoặc lỗi |
 
 ## Phase 3 — Terminal render
 

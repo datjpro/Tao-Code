@@ -7,7 +7,7 @@ import { TITLE_TEMPLATES } from './templates.ts';
 export function judgeStats(stats: GitStats): TaoReport {
   const titles: TaoTitle[] = [];
 
-  // 1. Trường hợp đặc biệt: Repo quá ít commit (< 5)
+  // T-022: Xử lý trường hợp thiếu dữ liệu / repo mới (< 5 commit)
   if (stats.totalCommits < 5) {
     titles.push(TITLE_TEMPLATES.TAO_TAP_SU(stats));
     return buildReport(stats, titles);
@@ -15,47 +15,47 @@ export function judgeStats(stats: GitStats): TaoReport {
 
   const candidateScores: { id: TitleId; score: number }[] = [];
 
-  // Đêm khuya: > 15% hoặc > 10 commit
-  if (stats.lateNightRatio >= 0.15 || stats.lateNightCommits >= 10) {
+  // 1. Cú đêm: > 15% hoặc > 8 commit trong khung 0h-5h
+  if (stats.lateNightRatio >= 0.15 || stats.lateNightCommits >= 8) {
     candidateScores.push({
       id: 'TAO_DEM_KHUYA',
       score: stats.lateNightRatio * 150 + stats.lateNightCommits * 2,
     });
   }
 
-  // Cuối tuần: > 25% hoặc > 15 commit
-  if (stats.weekendRatio >= 0.25 || stats.weekendCommits >= 15) {
+  // 2. Cuối tuần: > 25% hoặc > 10 commit vào Thứ 7/Chủ nhật
+  if (stats.weekendRatio >= 0.25 || stats.weekendCommits >= 10) {
     candidateScores.push({
       id: 'TAO_CUOI_TUAN',
       score: stats.weekendRatio * 130 + stats.weekendCommits * 2,
     });
   }
 
-  // Cộc lốc: > 20% commit lười
-  if (stats.lazyRatio >= 0.2 || stats.lazyCommits >= 10) {
+  // 3. Cộc lốc: > 20% commit lười (<10 ký tự hoặc "fix", "wip"...)
+  if (stats.lazyRatio >= 0.2 || stats.lazyCommits >= 8) {
     candidateScores.push({
       id: 'TAO_MESSAGE_COC_LOC',
       score: stats.lazyRatio * 140 + stats.lazyCommits * 2,
     });
   }
 
-  // Cần cù: streak >= 5 ngày
-  if (stats.longestStreakDays >= 5) {
+  // 4. Cần cù: streak >= 4 ngày
+  if (stats.longestStreakDays >= 4) {
     candidateScores.push({
       id: 'TAO_CAN_CU',
-      score: stats.longestStreakDays * 12,
+      score: stats.longestStreakDays * 15,
     });
   }
 
-  // Bộc phát: 1 ngày chiếm > 30% tổng commit của năm
-  if (stats.totalCommits > 10 && stats.mostActiveDay.count / stats.totalCommits >= 0.3) {
+  // 5. Bộc phát: 1 ngày chiếm > 30% tổng commit của năm
+  if (stats.totalCommits >= 10 && stats.mostActiveDay.count / stats.totalCommits >= 0.3) {
     candidateScores.push({
       id: 'TAO_BOC_PHAT',
-      score: (stats.mostActiveDay.count / stats.totalCommits) * 100,
+      score: (stats.mostActiveDay.count / stats.totalCommits) * 120,
     });
   }
 
-  // Domain Táo (nếu có xác định)
+  // 6. Domain Táo theo file extension
   if (stats.primaryDomain === 'frontend') {
     candidateScores.push({ id: 'TAO_FRONTEND', score: 65 });
   } else if (stats.primaryDomain === 'backend') {
@@ -70,7 +70,7 @@ export function judgeStats(stats: GitStats): TaoReport {
   // Chọn 1 đến tối đa 3 danh hiệu tiêu biểu nhất
   const selectedIds = candidateScores.slice(0, 3).map((c) => c.id);
 
-  // Nếu không rơi vào tiêu chí nào đặc biệt -> mặc định Táo Cần Cù hoặc Táo Vá Lỗi
+  // Nếu không rơi vào tiêu chí nào đặc biệt -> mặc định Táo Vá Lỗi
   if (selectedIds.length === 0) {
     selectedIds.push('TAO_VA_LOI');
   }

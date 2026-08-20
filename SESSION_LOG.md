@@ -21,6 +21,14 @@
 - Thời gian trôi qua từ lúc bắt đầu phiên: 0h05m
 - Ghi chú: Đã kiểm tra `bun test` và `bun run src/cli.ts .` chạy mượt mà.
 
+### [2026-08-20 17:18] T-010, T-011, T-012 — Hoàn thành Git log parser & thống kê chỉ số
+- Trạng thái: done
+- Kết quả: Parse git log qua Bun.spawn + delimiter đặc biệt; tính toán đầy đủ phân bố giờ, cuối tuần/ngày thường, tỷ lệ commit đêm, message lười, streak liên tục, top file và phân loại domain code. Đã test với unit test và integration test trên temp git repo.
+- File thay đổi: src/git/parser.ts, test/parser.test.ts, test/git_integration.test.ts, TASKS.md
+- Commit: 66caa57 "feat(git): complete Phase 1 git parser and statistics engine (T-010, T-011, T-012)"
+- Thời gian trôi qua từ lúc bắt đầu phiên: 0h10m
+- Ghi chú: Tất cả 7 test pass.
+
 ---
 
 ## Tổng kết phiên (agent điền khi dừng)
