@@ -101,11 +101,74 @@ export interface TeamReport {
   generatedAt: Date;
 }
 
+export interface DramaLine {
+  character: DramaCharacter;
+  characterName: string;
+  line: string;
+  emotion?: string;
+  action?: string;
+}
+
+export type DramaCharacter =
+  | 'ngoc_hoang'
+  | 'nam_tao'
+  | 'bac_dau'
+  | 'tao_frontend'
+  | 'tao_backend'
+  | 'tao_devops'
+  | 'narrator';
+
+export interface DramaScene {
+  id: string;
+  title: string;
+  description?: string;
+  lines: DramaLine[];
+}
+
+export interface DramaScript {
+  title: string;
+  repoName: string;
+  year: number;
+  scenes: DramaScene[];
+  lines: DramaLine[];
+  totalLines: number;
+  stats: GitStats;
+  isAiGenerated?: boolean;
+}
+
+export interface RepoSummary {
+  repoPath: string;
+  repoName: string;
+  stats: GitStats;
+  report: TaoReport;
+}
+
+export interface MultiRepoReport {
+  rootDir: string;
+  year: number;
+  totalRepositories: number;
+  totalCommits: number;
+  totalActiveDays: number;
+  mostActiveRepo: { repoName: string; count: number } | null;
+  mostLateNightRepo: { repoName: string; count: number } | null;
+  mostWeekendRepo: { repoName: string; count: number } | null;
+  longestStreakRepo: { repoName: string; streak: number } | null;
+  primaryDomain?: GitStats['primaryDomain'];
+  repositories: RepoSummary[];
+  overallStats: GitStats;
+  openingPoem: string[];
+  closingPoem: string[];
+  generatedAt: Date;
+}
+
 export interface CliOptions {
   repoPath: string;
   year: number;
   author?: string;
   team: boolean;             // Chế độ Đại Hội Táo Quân toàn team
+  scan: boolean;             // Quét multi-repo trong workspace
+  drama: boolean;            // Chế độ Hài kịch Buổi Chầu Cuối Năm
+  animate: boolean;          // Hiệu ứng Typewriter Animation
   noColor: boolean;
   ai: boolean;
   exportPath?: string;

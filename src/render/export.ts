@@ -1,24 +1,40 @@
 import fs from 'fs';
 import path from 'path';
-import type { TaoReport, TeamReport } from '../types.ts';
+import type { TaoReport, TeamReport, MultiRepoReport } from '../types.ts';
 import { renderTerminal, renderTeamLeaderboard } from './terminal.ts';
+import { renderMultiRepoReport } from '../git/scanner.ts';
 
 /**
  * Sinh mã SVG poster nghệ thuật phong cách Táo Quân hoàng kim & đỏ Tết
  */
-export function generateSvgPoster(report: TaoReport): string {
-  const s = report.stats;
-  const titlesList = report.titles
-    .map(
-      (t) => `
+export function generateSvgPoster(report: TaoReport | MultiRepoReport): string {
+  const isMulti = 'totalRepositories' in report;
+  const s = isMulti ? (report as MultiRepoReport).overallStats : (report as TaoReport).stats;
+  const headerSubtitle = isMulti
+    ? `Workspace: ${path.basename((report as MultiRepoReport).rootDir)} • ${(report as MultiRepoReport).totalRepositories} Repos • Năm ${(report as MultiRepoReport).year}`
+    : `Repo: ${(report as TaoReport).repoName} • Năm ${(report as TaoReport).year}`;
+
+  const titlesList = isMulti
+    ? (report as MultiRepoReport).repositories.slice(0, 3).map((r) => {
+        const topTitle = r.report.titles[0];
+        return `
+    <g transform="translate(40, 0)">
+      <rect width="640" height="90" rx="8" fill="#1e1e2e" stroke="#f5c2e7" stroke-width="1.5"/>
+      <text x="20" y="32" fill="#f9e2af" font-size="16" font-weight="bold">📁 ${r.repoName} (${r.stats.totalCommits} commits) — ${topTitle?.name || 'Chiến Binh'}</text>
+      <text x="20" y="60" fill="#a6e3a1" font-size="13" font-style="italic">› ${topTitle?.rhyme[0] || 'Miệt mài dựng xây cả năm trời'}</text>
+    </g>`;
+      }).join('')
+    : (report as TaoReport).titles
+        .map(
+          (t) => `
     <g transform="translate(40, 0)">
       <rect width="640" height="110" rx="8" fill="#1e1e2e" stroke="#f5c2e7" stroke-width="1.5"/>
       <text x="20" y="32" fill="#f9e2af" font-size="17" font-weight="bold">👑 ${t.name.toUpperCase()} — "${t.tagline}"</text>
       <text x="20" y="60" fill="#a6e3a1" font-size="14" font-style="italic">› ${t.rhyme[0] || ''}</text>
       <text x="20" y="82" fill="#a6e3a1" font-size="14" font-style="italic">› ${t.rhyme[1] || ''}</text>
     </g>`
-    )
-    .join('');
+        )
+        .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 880" width="720" height="880" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
   <defs>
@@ -38,7 +54,7 @@ export function generateSvgPoster(report: TaoReport): string {
 
   <!-- Header -->
   <text x="360" y="60" fill="url(#goldGrad)" font-size="28" font-weight="900" text-anchor="middle">🏮 BÁO CÁO TÁO QUÂN 🏮</text>
-  <text x="360" y="90" fill="#cdd6f4" font-size="15" text-anchor="middle">Repo: ${report.repoName} • Năm ${report.year}</text>
+  <text x="360" y="90" fill="#cdd6f4" font-size="15" text-anchor="middle">${headerSubtitle}</text>
 
   <!-- Sớ Khai Mạc -->
   <rect x="40" y="115" width="640" height="120" rx="8" fill="#1e1e2e" stroke="#313244" />
@@ -80,7 +96,7 @@ export function generateSvgPoster(report: TaoReport): string {
   </g>
 
   <!-- Titles Section -->
-  <text x="40" y="475" fill="#f9e2af" font-size="18" font-weight="bold">📜 SẮC PHONG DANH HIỆU TÁO QUÂN</text>
+  <text x="40" y="475" fill="#f9e2af" font-size="18" font-weight="bold">${isMulti ? '📂 REPOSITORY NỔI BẬT' : '📜 SẮC PHONG DANH HIỆU TÁO QUÂN'}</text>
   
   <g transform="translate(0, 495)">
     ${titlesList}
@@ -96,14 +112,18 @@ export function generateSvgPoster(report: TaoReport): string {
 /**
  * Sinh trang Web Showcase động phong cách Tết có pháo hoa (T-081)
  */
-export function generateInteractiveWebPage(report: TaoReport): string {
+export function generateInteractiveWebPage(report: TaoReport | MultiRepoReport): string {
   const svgContent = generateSvgPoster(report);
+  const title = 'totalRepositories' in report
+    ? `Workspace: ${path.basename(report.rootDir)} (${report.year})`
+    : `${(report as TaoReport).repoName} (${report.year})`;
+
   return `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🏮 Báo Cáo Táo Quân - ${report.repoName} (${report.year})</title>
+  <title>🏮 Báo Cáo Táo Quân - ${title}</title>
   <style>
     body {
       background: radial-gradient(circle at center, #1e1e2e 0%, #11111b 100%);
@@ -222,31 +242,40 @@ export function generateInteractiveWebPage(report: TaoReport): string {
 }
 
 /**
- * Xuất báo cáo ra định dạng theo đuôi file (.svg, .html, .txt)
+ * Xuất báo cáo ra định dạng theo đuôi file (.svg, .html, .txt, .md)
  */
 export function exportReportToFile(
-  report: TaoReport | TeamReport,
+  report: TaoReport | TeamReport | MultiRepoReport,
   targetPath: string
 ): void {
   const resolved = path.resolve(targetPath);
   const ext = path.extname(resolved).toLowerCase();
 
-  // Kiểm tra nếu là TeamReport hay TaoReport
   const isTeam = 'members' in report;
+  const isMulti = 'totalRepositories' in report;
 
   if (ext === '.svg') {
-    const singleReport = isTeam ? (report as TeamReport).members[0]?.stats ? (report as any) : (report as any) : report;
+    const singleReport = isTeam
+      ? (report as TeamReport).members[0]?.stats
+        ? (report as any)
+        : (report as any)
+      : (report as TaoReport | MultiRepoReport);
     const svgContent = generateSvgPoster(singleReport);
     fs.writeFileSync(resolved, svgContent, 'utf-8');
   } else if (ext === '.html') {
-    const singleReport = isTeam ? (report as any) : (report as TaoReport);
+    const singleReport = isTeam ? (report as any) : (report as TaoReport | MultiRepoReport);
     const html = generateInteractiveWebPage(singleReport);
     fs.writeFileSync(resolved, html, 'utf-8');
   } else {
-    // Plain text
-    const textOutput = isTeam
-      ? renderTeamLeaderboard(report as TeamReport, true)
-      : renderTerminal(report as TaoReport, true);
+    // Plain text hoặc Markdown
+    let textOutput = '';
+    if (isMulti) {
+      textOutput = renderMultiRepoReport(report as MultiRepoReport, true);
+    } else if (isTeam) {
+      textOutput = renderTeamLeaderboard(report as TeamReport, true);
+    } else {
+      textOutput = renderTerminal(report as TaoReport, true);
+    }
     fs.writeFileSync(resolved, textOutput, 'utf-8');
   }
 }

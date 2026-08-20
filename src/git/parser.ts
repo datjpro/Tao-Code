@@ -29,7 +29,10 @@ export function parseGitLogOutput(output: string): RawCommit[] {
     const dateStr = lines[3]?.trim() || '';
     const message = lines.slice(4).join('\n').trim();
 
-    const date = new Date(dateStr);
+    // Giữ nguyên wall-clock time của tác giả khi commit để phản ánh đúng nhịp sinh học
+    // bất kể máy runner hay CI đang chạy ở múi giờ nào
+    const cleanDateStr = dateStr.includes('T') ? dateStr.replace(/([+-]\d{2}:\d{2}|Z)$/, '') : dateStr;
+    const date = new Date(cleanDateStr);
     if (isNaN(date.getTime())) continue;
 
     const files = filesPart

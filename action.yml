@@ -1,0 +1,125 @@
+name: 'Tao Code - Báo Cáo Táo Quân Từ Git History'
+description: 'Tự động tạo sớ Táo Quân châm biếm hài hước tổng kết năm từ git commit history (Táo Cú Đêm, Táo Cuối Tuần, Đại Hội Táo Quân, Multi-Repo Scanner)'
+author: 'Tao Code Team'
+branding:
+  icon: 'award'
+  color: 'yellow'
+
+inputs:
+  repo-path:
+    description: 'Đường dẫn thư mục repo hoặc workspace cần phân tích'
+    required: false
+    default: '.'
+  year:
+    description: 'Năm cần tổng kết báo cáo (để trống để lấy năm hiện tại)'
+    required: false
+    default: ''
+  author:
+    description: 'Lọc commit theo tên hoặc email tác giả'
+    required: false
+    default: ''
+  team:
+    description: 'Bật chế độ Đại Hội Táo Quân toàn team ("true" hoặc "false")'
+    required: false
+    default: 'false'
+  scan:
+    description: 'Bật chế độ Multi-Repo Scanner quét toàn bộ repo trong workspace ("true" hoặc "false")'
+    required: false
+    default: 'false'
+  export-path:
+    description: 'Đường dẫn xuất file báo cáo (.svg, .html, .txt, .md)'
+    required: false
+    default: 'tao-code-report.svg'
+  create-issue:
+    description: 'Tự động tạo GitHub Issue chứa sớ Táo Quân ("true" hoặc "false")'
+    required: false
+    default: 'false'
+  issue-title:
+    description: 'Tiêu đề cho GitHub Issue'
+    required: false
+    default: '🏮 Báo Cáo Táo Quân - Sớ Tâu Thiên Đình Cuối Năm 🏮'
+  token:
+    description: 'GitHub Token để gọi GitHub API tạo Issue'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  report:
+    description: 'Nội dung văn bản sớ Táo Quân'
+    value: ${{ steps.run-tao-code.outputs.report }}
+  export-file:
+    description: 'Đường dẫn file export đã sinh'
+    value: ${{ steps.run-tao-code.outputs.export_file }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: latest
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        bun install
+
+    - name: Run Tao Code
+      id: run-tao-code
+      shell: bash
+      env:
+        INPUT_REPO_PATH: ${{ inputs.repo-path }}
+        INPUT_YEAR: ${{ inputs.year }}
+        INPUT_AUTHOR: ${{ inputs.author }}
+        INPUT_TEAM: ${{ inputs.team }}
+        INPUT_SCAN: ${{ inputs.scan }}
+        INPUT_EXPORT_PATH: ${{ inputs.export-path }}
+        INPUT_CREATE_ISSUE: ${{ inputs.create-issue }}
+        INPUT_ISSUE_TITLE: ${{ inputs.issue-title }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        ARGS="${INPUT_REPO_PATH:-.}"
+        if [ -n "$INPUT_YEAR" ]; then
+          ARGS="$ARGS --year $INPUT_YEAR"
+        fi
+        if [ -n "$INPUT_AUTHOR" ]; then
+          ARGS="$ARGS --author \"$INPUT_AUTHOR\""
+        fi
+        if [ "$INPUT_TEAM" = "true" ]; then
+          ARGS="$ARGS --team"
+        fi
+        if [ "$INPUT_SCAN" = "true" ]; then
+          ARGS="$ARGS --scan"
+        fi
+        if [ -n "$INPUT_EXPORT_PATH" ]; then
+          ARGS="$ARGS --export \"$INPUT_EXPORT_PATH\""
+        fi
+
+        echo "🚀 Đang khởi chạy Tao Code: bun run ${{ github.action_path }}/src/cli.ts $ARGS"
+        REPORT_OUTPUT=$(bun run "${{ github.action_path }}/src/cli.ts" $ARGS --no-color)
+        
+        echo "$REPORT_OUTPUT"
+
+        echo "export_file=$INPUT_EXPORT_PATH" >> $GITHUB_OUTPUT
+
+        EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+        echo "report<<$EOF" >> $GITHUB_OUTPUT
+        echo "$REPORT_OUTPUT" >> $GITHUB_OUTPUT
+        echo "$EOF" >> $GITHUB_OUTPUT
+
+        if [ "$INPUT_CREATE_ISSUE" = "true" ] && [ -n "$GH_TOKEN" ]; then
+          echo "📝 Đang tạo GitHub Issue tổng kết sớ Táo Quân..."
+          ISSUE_BODY=$(cat <<EOT
+        ## $INPUT_ISSUE_TITLE
+
+        \`\`\`text
+        $REPORT_OUTPUT
+        \`\`\`
+
+        *Báo cáo được tạo tự động bởi [Tao Code Action](https://github.com/marketplace/actions/tao-code) 🏮*
+        EOT
+        )
+          gh issue create --title "$INPUT_ISSUE_TITLE" --body "$ISSUE_BODY" || echo "⚠️ Không thể tạo Issue, vui lòng kiểm tra quyền issues: write của token."
+        fi

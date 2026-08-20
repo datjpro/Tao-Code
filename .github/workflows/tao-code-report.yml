@@ -1,0 +1,64 @@
+name: 🏮 Sớ Táo Quân Cuối Năm (Tao Code Report)
+
+on:
+  schedule:
+    # Tự động kích hoạt vào ngày 23 tháng Chạp (khoảng giữa tháng 1 hoặc đầu tháng 2 dương lịch)
+    # Cron mẫu chạy lúc 00:00 UTC ngày 15 tháng 1 hàng năm
+    - cron: '0 0 15 1 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Năm cần tổng kết báo cáo (để trống để lấy năm hiện tại)'
+        required: false
+        type: string
+      team:
+        description: 'Chế độ Đại Hội Táo Quân toàn team'
+        required: false
+        type: boolean
+        default: false
+      scan:
+        description: 'Bật chế độ Multi-Repo Scanner quét toàn bộ workspace'
+        required: false
+        type: boolean
+        default: false
+      create_issue:
+        description: 'Tự động tạo GitHub Issue chứa sớ Táo Quân'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  tao-code-report:
+    name: 📜 Tấu Sớ Táo Quân Thiên Đình
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Quan trọng: lấy toàn bộ git history để phân tích cả năm
+
+      - name: 🏮 Chạy Tao Code Action
+        uses: ./ # Hoặc datjpro/Tao-Code@v1 khi publish lên GitHub Marketplace
+        id: tao
+        with:
+          year: ${{ inputs.year }}
+          team: ${{ inputs.team }}
+          scan: ${{ inputs.scan }}
+          export-path: 'tao-code-report.svg'
+          create-issue: ${{ inputs.create_issue }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 📤 Upload Sớ Táo Quân SVG / Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tao-code-report
+          path: |
+            tao-code-report.svg
+            tao-code-report.html
+            tao-code-report.txt
+          if-no-files-found: ignore

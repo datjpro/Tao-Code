@@ -4,10 +4,13 @@ import path from 'path';
 import fs from 'fs';
 import pc from 'picocolors';
 import { getGitCommits, calculateGitStats, calculateTeamStats } from './git/parser.ts';
+import { scanWorkspaceRepositories, renderMultiRepoReport } from './git/scanner.ts';
 import { fetchGithubCommits } from './git/remote.ts';
 import { judgeStats } from './engine/judge.ts';
 import { generateAiPoem } from './engine/ai.ts';
+import { generateDramaScript } from './engine/drama.ts';
 import { renderTerminal, renderTeamLeaderboard } from './render/terminal.ts';
+import { renderDrama, animateDrama } from './render/tui.ts';
 import { exportReportToFile, generateInteractiveWebPage } from './render/export.ts';
 import type { CliOptions } from './types.ts';
 
@@ -27,6 +30,9 @@ ${pc.bold('TUỲ CHỌN:')}
   -y, --year <năm>       Chỉ định năm phân tích (mặc định: năm hiện tại)
   -a, --author <tên>     Lọc commit theo tên hoặc email tác giả
   -t, --team             Chế độ "Đại Hội Táo Quân" vinh danh toàn bộ team
+  -s, --scan             Quét và tổng hợp toàn bộ repository con trong workspace
+  -d, --drama            Kịch bản hài kịch "Buổi Chầu Cuối Năm" tranh luận đổ lỗi
+      --animate          Hiệu ứng gõ chữ Typewriter sống động theo từng câu thoại
   -r, --remote <repo>    Đọc trực tiếp từ GitHub public repo (VD: facebook/react)
   -w, --web              Sinh và mở Web Showcase tương tác động kèm pháo hoa
       --no-color         Tắt toàn bộ màu ANSI terminal
@@ -37,6 +43,9 @@ ${pc.bold('TUỲ CHỌN:')}
 
 ${pc.bold('VÍ DỤ:')}
   tao-code .
+  tao-code . --scan
+  tao-code . --drama
+  tao-code . --drama --animate
   tao-code . --team
   tao-code --remote "facebook/react" --year 2025
   tao-code . --web
@@ -51,6 +60,9 @@ function parseCliArgs(): CliOptions {
       year: { type: 'string', short: 'y' },
       author: { type: 'string', short: 'a' },
       team: { type: 'boolean', short: 't' },
+      scan: { type: 'boolean', short: 's' },
+      drama: { type: 'boolean', short: 'd' },
+      animate: { type: 'boolean' },
       remote: { type: 'string', short: 'r' },
       web: { type: 'boolean', short: 'w' },
       'no-color': { type: 'boolean' },
@@ -72,6 +84,9 @@ function parseCliArgs(): CliOptions {
     year: isNaN(parsedYear) ? currentYear : parsedYear,
     author: values.author,
     team: Boolean(values.team),
+    scan: Boolean(values.scan),
+    drama: Boolean(values.drama),
+    animate: Boolean(values.animate),
     remote: values.remote,
     web: Boolean(values.web),
     noColor: Boolean(values['no-color']),
@@ -106,6 +121,44 @@ export async function runCli(): Promise<number> {
   if (options.version) {
     console.log('tao-code v0.1.0');
     return 0;
+  }
+
+  // Quét Multi-Repo Workspace
+  if (options.scan) {
+    const hasGit = await checkGitInstalled();
+    if (!hasGit) {
+      console.error(
+        pc.bold(pc.red('❌ Lỗi: Không tìm thấy Git trên hệ thống. Vui lòng cài đặt Git và thử lại.'))
+      );
+      return 1;
+    }
+
+    if (!fs.existsSync(options.repoPath)) {
+      console.error(
+        pc.bold(pc.red(`❌ Lỗi: Thư mục workspace "${options.repoPath}" không tồn tại.`))
+      );
+      return 1;
+    }
+
+    try {
+      console.log(pc.cyan(`🔍 Đang quét toàn bộ git repository trong "${options.repoPath}"...`));
+      const multiReport = await scanWorkspaceRepositories(options.repoPath, {
+        year: options.year,
+        author: options.author,
+      });
+
+      const output = renderMultiRepoReport(multiReport, options.noColor);
+      console.log(output);
+
+      if (options.exportPath) {
+        exportReportToFile(multiReport, options.exportPath);
+        console.log(pc.bold(pc.green(`✅ Đã xuất sớ Đại Báo Cáo Workspace ra: ${options.exportPath}`)));
+      }
+      return 0;
+    } catch (err: any) {
+      console.error(pc.bold(pc.red(`❌ Lỗi khi quét multi-repo: ${err?.message || err}`)));
+      return 1;
+    }
   }
 
   let repoName = path.basename(path.resolve(options.repoPath));
@@ -174,6 +227,19 @@ export async function runCli(): Promise<number> {
 
   // Chế độ Cá nhân / Tổng thể repo
   const stats = calculateGitStats(commits, repoName, options.year, options.author);
+
+  // Chế độ Hài kịch Táo Quân "Buổi Chầu Cuối Năm"
+  if (options.drama || options.animate) {
+    const dramaScript = await generateDramaScript(stats, { ai: options.ai });
+    if (options.animate) {
+      await animateDrama(dramaScript, { noColor: options.noColor });
+    } else {
+      const output = renderDrama(dramaScript, options.noColor);
+      console.log(output);
+    }
+    return 0;
+  }
+
   const report = judgeStats(stats);
 
   // T-050: Nếu có cờ --ai, gọi Ollama

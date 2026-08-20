@@ -76,8 +76,18 @@
 | T-080 | Chế độ `--remote <owner/repo>` đọc commit từ GitHub REST API không cần clone | P1 | 35p | T-072 | done | Chạy được trên bất kỳ public GitHub repo nào qua URL/tên repo |
 | T-081 | Chế độ `--web` sinh web app sớ Táo Quân với pháo hoa Tết & chia sẻ ảnh poster | P1 | 35p | T-080 | done | Flag `--web` tạo file HTML tương tác động, mở trình duyệt hoặc lưu file |
 
+## Phase 10 — Multi-Repo Scanner & GitHub Action Integration
+
+| ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
+|----|------|---------|-----------|-----------|------------|---------------------|
+| T-100 | Xây dựng Multi-Repo scanner (`scanWorkspaceRepositories`, `findGitRepositories`) quét toàn bộ workspace cha | P1 | 35p | T-081 | done | Tự động phát hiện mọi `.git` repo con, tổng hợp commit, tính toán số liệu và vinh danh repo nổi bật |
+| T-101 | Render Đại Báo Cáo Workspace và hỗ trợ xuất file (.svg, .html, .txt, .md) | P1 | 30p | T-100 | done | Banner đẹp mắt, sớ tấu toàn hệ sinh thái, bảng vàng sắc phong, hỗ trợ cờ `-s, --scan` |
+| T-102 | Xây dựng GitHub Action chính thức (`action.yml`) và template workflow (`.github/workflows/tao-code-report.yml`) | P1 | 30p | T-101 | done | Tự động chạy ngày 23 tháng Chạp hoặc dispatch, tạo Issue tổng kết hoặc SVG report |
+| T-103 | Viết unit tests cho Multi-Repo và GitHub Action (`test/multi_repo_and_action.test.ts`) | P1 | 25p | T-102 | done | 100% tests pass mượt mà với `bun test` |
+
 ## Ghi chú
 
 - Ưu tiên: P0 = phải có cho MVP; P1 = quan trọng; P2 = mở rộng
 - Mỗi task hoàn thành phải đi kèm test case, commit git riêng biệt và cập nhật `SESSION_LOG.md`.
+
 
