@@ -3,9 +3,16 @@
   "version": "0.1.0",
   "description": "Báo cáo Táo Quân cuối năm từ Git History",
   "type": "module",
+  "main": "./dist/cli.js",
   "bin": {
-    "tao-code": "./src/cli.ts"
+    "tao-code": "./dist/cli.js"
   },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "start": "bun run src/cli.ts",
     "test": "bun test",
@@ -16,7 +23,9 @@
     "cli",
     "tao-quan",
     "wrapped",
-    "fun"
+    "vietnam",
+    "humor",
+    "developer"
   ],
   "author": "Tao Code Team",
   "license": "MIT",

@@ -29,6 +29,14 @@
 - Thời gian trôi qua từ lúc bắt đầu phiên: 0h10m
 - Ghi chú: Tất cả 7 test pass.
 
+### [2026-08-20 17:19] T-020, T-021, T-022 — Hoàn thành Judge & Template engine
+- Trạng thái: done
+- Kết quả: Xây dựng 10 template Táo Quân đa dạng kèm thơ vè lục bát dân gian châm biếm sâu cay và dí dỏm; hệ thống chấm điểm judgeStats xếp hạng danh hiệu chuẩn xác và fallback TAO_TAP_SU khi repo < 5 commit.
+- File thay đổi: src/engine/templates.ts, src/engine/judge.ts, test/judge.test.ts, TASKS.md
+- Commit: d17a754 "feat(engine): complete Phase 2 judge and template engine (T-020, T-021, T-022)"
+- Thời gian trôi qua từ lúc bắt đầu phiên: 0h15m
+- Ghi chú: 12 unit tests pass.
+
 ---
 
 ## Tổng kết phiên (agent điền khi dừng)

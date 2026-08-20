@@ -1,19 +1,46 @@
 import pc from 'picocolors';
 import type { TaoReport, TaoTitle } from '../types.ts';
 
-const TAO_ASCII = `
-   .-.      🏮 TÁO CODE 🏮      .-.
-  (o.o)    BÁO CÁO THIÊN ĐÌNH  (o.o)
-   |=|     ==================   |=|
-  __|__                        __|__
- /     \\                      /     \\
+const TAO_BANNER = `
+ ╔══════════════════════════════════════════════════════════╗
+ ║  🏮 🏮 🏮         BÁO CÁO TÁO QUÂN         🏮 🏮 🏮   ║
+ ║              CHUYỆN NGHỀ CODE THIÊN ĐÌNH                 ║
+ ╚══════════════════════════════════════════════════════════╝
 `;
+
+/**
+ * Tạo biểu đồ mini phân bố commit theo 24h
+ */
+function renderHourlyHistogram(hourly: number[], c: any): string {
+  const max = Math.max(...hourly, 1);
+  const barChars = [' ', ' ', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+
+  const bars = hourly
+    .map((count, hour) => {
+      const idx = Math.min(
+        barChars.length - 1,
+        Math.floor((count / max) * (barChars.length - 1))
+      );
+      const char = count === 0 ? '·' : barChars[idx] || '█';
+      if (hour >= 0 && hour <= 5) {
+        return c.red(char);
+      } else if (hour >= 6 && hour <= 11) {
+        return c.yellow(char);
+      } else if (hour >= 12 && hour <= 18) {
+        return c.green(char);
+      } else {
+        return c.cyan(char);
+      }
+    })
+    .join('');
+
+  return `  ${c.dim('0h')} ${bars} ${c.dim('23h')}`;
+}
 
 /**
  * Render báo cáo Táo Quân ra chuỗi terminal có màu hoặc plain text
  */
 export function renderTerminal(report: TaoReport, noColor: boolean = false): string {
-  // If noColor is true, mock picocolors to plain identity
   const c = noColor
     ? {
         red: (s: any) => String(s),
@@ -27,72 +54,109 @@ export function renderTerminal(report: TaoReport, noColor: boolean = false): str
         italic: (s: any) => String(s),
         bgRed: (s: any) => String(s),
         bgYellow: (s: any) => String(s),
+        bgBlue: (s: any) => String(s),
+        bgCyan: (s: any) => String(s),
+        white: (s: any) => String(s),
       }
     : pc;
 
   const lines: string[] = [];
+  const divider = '─'.repeat(58);
 
-  // Header ASCII
-  lines.push(c.yellow(TAO_ASCII));
+  // 1. Header Banner
+  lines.push(c.yellow(TAO_BANNER));
 
-  // Opening Poem
-  lines.push(c.bold(c.cyan('='.repeat(56))));
+  // 2. Sớ tâu khai mạc
+  lines.push(c.cyan(`┌${divider}`));
   for (const p of report.openingPoem) {
     if (p.startsWith('🏮')) {
-      lines.push(c.bold(c.yellow(`  ${p}`)));
+      lines.push(`${c.cyan('│')} ${c.bold(c.yellow(p))}`);
     } else if (p.startsWith('Repo:')) {
-      lines.push(c.dim(`  ${p}`));
+      lines.push(`${c.cyan('│')} ${c.dim(p)}`);
     } else if (p.length === 0) {
-      lines.push('');
+      lines.push(c.cyan('│'));
     } else {
-      lines.push(c.italic(c.magenta(`  ${p}`)));
+      lines.push(`${c.cyan('│')} ${c.italic(c.magenta(p))}`);
     }
   }
-  lines.push(c.bold(c.cyan('='.repeat(56))));
+  lines.push(c.cyan(`└${divider}`));
   lines.push('');
 
-  // Statistics Summary Box
-  lines.push(c.bold(c.green('📊 THỐNG KÊ HOẠT ĐỘNG TRONG NĂM:')));
+  // 3. Khối Thống kê số liệu
   const s = report.stats;
-  lines.push(`  • Tổng commit:           ${c.bold(c.yellow(s.totalCommits))}`);
-  lines.push(`  • Commit đêm (0h - 5h):   ${c.bold(s.lateNightCommits > 0 ? c.red(s.lateNightCommits) : c.green(0))} (${Math.round(s.lateNightRatio * 100)}%)`);
-  lines.push(`  • Commit cuối tuần:       ${c.bold(s.weekendCommits > 0 ? c.yellow(s.weekendCommits) : c.green(0))} (${Math.round(s.weekendRatio * 100)}%)`);
-  lines.push(`  • Commit siêu ngắn (<10c): ${c.bold(s.lazyCommits > 0 ? c.magenta(s.lazyCommits) : c.green(0))} (${Math.round(s.lazyRatio * 100)}%)`);
-  lines.push(`  • Chuỗi streak dài nhất:  ${c.bold(c.cyan(`${s.longestStreakDays} ngày liên tiếp`))}`);
+  lines.push(c.bold(c.green('📊 THỐNG KÊ HOẠT ĐỘNG CẢ NĂM:')));
+  lines.push(`  • Tổng số commit:        ${c.bold(c.yellow(s.totalCommits))}`);
+  lines.push(
+    `  • Cày đêm (0h - 5h):      ${c.bold(
+      s.lateNightCommits > 0 ? c.red(s.lateNightCommits) : c.green(0)
+    )} commit (${Math.round(s.lateNightRatio * 100)}%)`
+  );
+  lines.push(
+    `  • Cày cuối tuần:          ${c.bold(
+      s.weekendCommits > 0 ? c.yellow(s.weekendCommits) : c.green(0)
+    )} commit (${Math.round(s.weekendRatio * 100)}%)`
+  );
+  lines.push(
+    `  • Commit siêu ngắn (<10c): ${c.bold(
+      s.lazyCommits > 0 ? c.magenta(s.lazyCommits) : c.green(0)
+    )} commit (${Math.round(s.lazyRatio * 100)}%)`
+  );
+  lines.push(`  • Chuỗi streak dài nhất:  ${c.bold(c.cyan(`${s.longestStreakDays} ngày liên tục`))}`);
+  lines.push(`  • Số ngày có commit:      ${c.bold(c.blue(`${s.activeDaysCount} ngày`))}`);
   if (s.mostActiveDay.date) {
-    lines.push(`  • Ngày bùng nổ nhất:      ${c.bold(c.blue(`${s.mostActiveDay.date} (${s.mostActiveDay.count} commits)`))}`);
+    lines.push(`  • Ngày xả kho đỉnh nhất:  ${c.bold(c.red(`${s.mostActiveDay.date} (${s.mostActiveDay.count} commits)`))}`);
   }
   if (s.shortestMessage) {
     lines.push(`  • Message ngắn nhất:      ${c.dim(`"${s.shortestMessage}"`)}`);
   }
   if (s.longestMessage) {
-    const preview = s.longestMessage.length > 50 ? s.longestMessage.slice(0, 47) + '...' : s.longestMessage;
+    const preview = s.longestMessage.length > 55 ? s.longestMessage.slice(0, 52) + '...' : s.longestMessage;
     lines.push(`  • Message dài nhất:       ${c.dim(`"${preview}"`)}`);
+  }
+
+  // Biểu đồ 24h
+  if (s.totalCommits > 0) {
+    lines.push('');
+    lines.push(c.bold('  🕒 Biểu đồ nhịp sinh học (0h -> 23h):'));
+    lines.push(renderHourlyHistogram(s.hourlyDistribution, c));
+  }
+
+  // Top files
+  if (s.mostModifiedFiles.length > 0) {
+    lines.push('');
+    lines.push(c.bold('  📁 Top file bị "hành" nhiều nhất:'));
+    for (const f of s.mostModifiedFiles.slice(0, 3)) {
+      lines.push(`     - ${c.dim(f.path)}: ${c.yellow(`${f.count} lần sửa`)}`);
+    }
   }
   lines.push('');
 
-  // Titles & Verses
+  // 4. Sắc phong danh hiệu Táo Quân
   lines.push(c.bold(c.yellow('📜 SẮC PHONG DANH HIỆU TÁO QUÂN:')));
   lines.push('');
 
   for (const title of report.titles) {
-    lines.push(`  ${c.bold(c.bgYellow(c.red(` 👑 ${title.name} `)))} — ${c.italic(title.tagline)}`);
+    const badge = ` 👑 ${title.name.toUpperCase()} `;
+    lines.push(`  ${c.bold(c.bgYellow(c.red(badge)))}  ${c.italic(c.white(`"${title.tagline}"`))}`);
     lines.push('');
     for (const line of title.rhyme) {
       lines.push(`     ${c.cyan('›')} ${c.bold(line)}`);
     }
+    lines.push('');
     if (title.highlights.length > 0) {
-      lines.push(`     ${c.dim(`[Điểm nhấn: ${title.highlights.join(', ')}]`)}`);
+      for (const h of title.highlights) {
+        lines.push(`     ${c.dim(`⚡ ${h}`)}`);
+      }
     }
     lines.push('');
   }
 
-  // Closing Poem
-  lines.push(c.bold(c.cyan('='.repeat(56))));
+  // 5. Lời chúc bế mạc
+  lines.push(c.yellow(`╔${divider}`));
   for (const p of report.closingPoem) {
-    lines.push(c.italic(c.green(`  ${p}`)));
+    lines.push(`${c.yellow('║')} ${c.italic(c.green(p))}`);
   }
-  lines.push(c.bold(c.cyan('='.repeat(56))));
+  lines.push(c.yellow(`╚${divider}`));
   lines.push('');
 
   return lines.join('\n');

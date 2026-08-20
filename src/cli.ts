@@ -12,22 +12,28 @@ function printHelp() {
   console.log(`
 ${pc.bold(pc.yellow('🏮 Táo Code — Báo Cáo Táo Quân Từ Git History 🏮'))}
 
+${pc.bold('MÔ TẢ:')}
+  Đọc git log của repo và tự động tạo sớ Táo Quân châm biếm hài hước về
+  thói quen code của bạn trong năm (cú đêm, làm việc cuối tuần, message cộc lốc,
+  chuỗi streak, vá lỗi liên tục...).
+
 ${pc.bold('SỬ DỤNG:')}
   tao-code [đường_dẫn_repo] [tuỳ chọn]
 
 ${pc.bold('TUỲ CHỌN:')}
-  --year, -y <năm>       Chỉ định năm phân tích (mặc định: năm hiện tại)
-  --author, -a <tên>     Lọc commit theo tên/email tác giả
-  --no-color             Tắt màu ANSI terminal
-  --ai                   Bật AI châm biếm bằng Ollama (Stretch feature)
-  --export, -e <file>    Xuất báo cáo ra file ảnh PNG / text (Stretch feature)
-  --help, -h             Hiển thị trợ giúp
-  --version, -v          Hiển thị phiên bản
+  -y, --year <năm>       Chỉ định năm phân tích (mặc định: năm hiện tại)
+  -a, --author <tên>     Lọc commit theo tên hoặc email tác giả
+      --no-color         Tắt toàn bộ màu ANSI terminal
+      --ai               Bật AI châm biếm bằng Ollama (Stretch feature)
+  -e, --export <file>    Xuất báo cáo ra file văn bản hoặc poster
+  -h, --help             Hiển thị thông tin hướng dẫn sử dụng
+  -v, --version          Hiển thị phiên bản hiện tại
 
 ${pc.bold('VÍ DỤ:')}
   tao-code .
-  tao-code /path/to/repo --year 2025
+  tao-code /duong/dan/du-an --year 2025
   tao-code . --author "Nguyen Van A" --no-color
+  npx tao-code . -y 2026
 `);
 }
 
@@ -49,11 +55,11 @@ function parseCliArgs(): CliOptions {
 
   const repoPath = positionals[0] ? path.resolve(positionals[0]) : process.cwd();
   const currentYear = new Date().getFullYear();
-  const year = values.year ? parseInt(values.year, 10) : currentYear;
+  const parsedYear = values.year ? parseInt(values.year, 10) : currentYear;
 
   return {
     repoPath,
-    year: isNaN(year) ? currentYear : year,
+    year: isNaN(parsedYear) ? currentYear : parsedYear,
     author: values.author,
     noColor: Boolean(values['no-color']),
     ai: Boolean(values.ai),
@@ -63,30 +69,58 @@ function parseCliArgs(): CliOptions {
   };
 }
 
-async function main() {
+async function checkGitInstalled(): Promise<boolean> {
+  try {
+    const proc = Bun.spawn(['git', '--version'], {
+      stdout: 'ignore',
+      stderr: 'ignore',
+    });
+    const code = await proc.exited;
+    return code === 0;
+  } catch {
+    return false;
+  }
+}
+
+export async function runCli(): Promise<number> {
   const options = parseCliArgs();
 
   if (options.help) {
     printHelp();
-    process.exit(0);
+    return 0;
   }
 
   if (options.version) {
     console.log('tao-code v0.1.0');
-    process.exit(0);
+    return 0;
   }
 
-  // Kiểm tra đường dẫn tồn tại
+  // T-042: Kiểm tra Git đã cài đặt chưa
+  const hasGit = await checkGitInstalled();
+  if (!hasGit) {
+    console.error(
+      pc.bold(pc.red('❌ Lỗi: Không tìm thấy Git trên hệ thống. Vui lòng cài đặt Git và thử lại.'))
+    );
+    return 1;
+  }
+
+  // T-042: Kiểm tra đường dẫn tồn tại
   if (!fs.existsSync(options.repoPath)) {
-    console.error(pc.red(`❌ Lỗi: Thư mục "${options.repoPath}" không tồn tại.`));
-    process.exit(1);
+    console.error(
+      pc.bold(pc.red(`❌ Lỗi: Thư mục dự án "${options.repoPath}" không tồn tại.`))
+    );
+    return 1;
   }
 
-  // Kiểm tra repo git
+  // T-042: Kiểm tra repo git
   const gitDir = path.join(options.repoPath, '.git');
   if (!fs.existsSync(gitDir)) {
-    console.error(pc.red(`❌ Lỗi: "${options.repoPath}" không phải là một Git repository.`));
-    process.exit(1);
+    console.error(
+      pc.bold(
+        pc.red(`❌ Lỗi: "${options.repoPath}" không phải là một thư mục Git repository hợp lệ (.git not found).`)
+      )
+    );
+    return 1;
   }
 
   const repoName = path.basename(path.resolve(options.repoPath));
@@ -102,10 +136,24 @@ async function main() {
     const output = renderTerminal(report, options.noColor);
 
     console.log(output);
+
+    // Xuất file nếu có cờ --export
+    if (options.exportPath) {
+      const exportFile = path.resolve(options.exportPath);
+      const cleanOutput = renderTerminal(report, true);
+      fs.writeFileSync(exportFile, cleanOutput, 'utf-8');
+      console.log(pc.green(`✅ Đã xuất sớ Táo Quân thành công ra: ${exportFile}`));
+    }
+
+    return 0;
   } catch (err: any) {
-    console.error(pc.red(`❌ Lỗi khi đọc git log: ${err?.message || err}`));
-    process.exit(1);
+    console.error(pc.bold(pc.red(`❌ Lỗi khi đọc git log: ${err?.message || err}`)));
+    return 1;
   }
 }
 
-main();
+runCli().then((code) => {
+  if (code !== 0) {
+    process.exit(code);
+  }
+});

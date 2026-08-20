@@ -33,17 +33,17 @@
 
 | ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
 |----|------|---------|-----------|-----------|------------|---------------------|
-| T-030 | Render báo cáo ra terminal: tiêu đề ASCII art nhỏ + màu ANSI cho từng phần | P0 | 30p | T-022 | todo | Chạy `bun run src/cli.ts .` trên repo thật ra output có màu, đọc được, không lỗi encoding tiếng Việt (dấu, ký tự đặc biệt) |
-| T-031 | Thêm flag `--year <n>` để lọc theo năm cụ thể | P1 | 15p | T-030 | todo | `--year 2025` chỉ tính commit trong năm 2025, mặc định không truyền = năm hiện tại |
-| T-032 | Thêm flag `--no-color` cho terminal không hỗ trợ ANSI | P2 | 10p | T-030 | todo | Output plain text đầy đủ nội dung khi bật flag, không còn escape code |
+| T-030 | Render báo cáo ra terminal: tiêu đề ASCII art nhỏ + màu ANSI cho từng phần | P0 | 30p | T-022 | done | Chạy `bun run src/cli.ts .` trên repo thật ra output có màu, đọc được, không lỗi encoding tiếng Việt (dấu, ký tự đặc biệt) |
+| T-031 | Thêm flag `--year <n>` để lọc theo năm cụ thể | P1 | 15p | T-030 | done | `--year 2025` chỉ tính commit trong năm 2025, mặc định không truyền = năm hiện tại |
+| T-032 | Thêm flag `--no-color` cho terminal không hỗ trợ ANSI | P2 | 10p | T-030 | done | Output plain text đầy đủ nội dung khi bật flag, không còn escape code |
 
 ## Phase 4 — Đóng gói & polish
 
 | ID | Task | Ưu tiên | Ước lượng | Phụ thuộc | Trạng thái | Definition of Done |
 |----|------|---------|-----------|-----------|------------|---------------------|
-| T-040 | Viết `README.md` (mô tả, cài đặt, ví dụ output thật, hướng dẫn dùng) | P1 | 25p | T-032 | todo | README có ví dụ output copy từ lần chạy thật, không phải văn mẫu |
-| T-041 | Cấu hình `package.json` để publish npm (`bin` trỏ đúng CLI, `files` whitelist đúng) | P1 | 20p | T-040 | todo | `npm pack` tạo tarball hợp lệ; `npm link` rồi chạy lệnh `tao-code` hoạt động đúng |
-| T-042 | Xử lý lỗi đầu vào: không phải git repo, git chưa cài, repo rỗng | P1 | 20p | T-030 | todo | Mỗi trường hợp có thông báo lỗi rõ ràng bằng tiếng Việt, exit code khác 0 |
+| T-040 | Viết `README.md` (mô tả, cài đặt, ví dụ output thật, hướng dẫn dùng) | P1 | 25p | T-032 | done | README có ví dụ output copy từ lần chạy thật, không phải văn mẫu |
+| T-041 | Cấu hình `package.json` để publish npm (`bin` trỏ đúng CLI, `files` whitelist đúng) | P1 | 20p | T-040 | done | `npm pack` tạo tarball hợp lệ; `npm link` rồi chạy lệnh `tao-code` hoạt động đúng |
+| T-042 | Xử lý lỗi đầu vào: không phải git repo, git chưa cài, repo rỗng | P1 | 20p | T-030 | done | Mỗi trường hợp có thông báo lỗi rõ ràng bằng tiếng Việt, exit code khác 0 |
 
 ## Phase 5 — Nâng cao (stretch, optional — chỉ làm nếu còn thời gian/quota)
 
